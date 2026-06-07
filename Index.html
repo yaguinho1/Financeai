@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>FinanceAI • Gestor de Gastos</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FinanceAI">
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f5f7fa 0%, #e9edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            max-height: 800px;
+            background: #ffffff;
+            border-radius: 36px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 20, 40, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 30px 24px;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .auth-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin: 0 auto 12px;
+            box-shadow: 0 12px 24px rgba(59, 130, 246, 0.25);
+        }
+
+        .auth-title {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .auth-input {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+            color: #0f172a;
+        }
+
+        .auth-input:focus {
+            border-color: #3b82f6;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .auth-btn {
+            background: #0f172a;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 6px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.2);
+        }
+
+        .auth-btn:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .auth-btn.secondary {
+            background: transparent;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            box-shadow: none;
+            font-weight: 600;
+        }
+
+        .auth-btn.secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .auth-error {
+            color: #ef4444;
+            font-size: 0.8rem;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .main-app {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .header {
+            background: #0f172a;
+            color: white;
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .app-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(to right, #f0f9ff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .subtitle .dot {
+            width: 7px;
+            height: 7px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px #22c55e;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.1);
+            color: #cbd5e1;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 16px 8px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 90%;
+            animation: fadeInUp 0.25s ease-out;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .bubble {
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            word-break: break-word;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .assistant .bubble {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 6px;
+            color: #1e293b;
+        }
+
+        .user .bubble {
+            background: #0f172a;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .expense-card {
+            background: #ffffff;
+            border: 1px solid #e9eef3;
+            border-radius: 18px;
+            padding: 14px;
+            margin: 6px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeInUp 0.2s ease;
+            position: relative;
+        }
+
+        .expense-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .expense-title {
+            font-weight: 650;
+            font-size: 0.95rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .expense-date {
+            font-size: 0.7rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .expense-amount {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #0f172a;
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 24px;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: #94a3b8;
+            cursor: pointer;
+            margin-left: 8px;
+            padding: 6px 10px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            transform: scale(1.1);
+        }
+
+        .total-bar {
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.02);
+        }
+
+        .total-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .total-value {
+            font-weight: 800;
+            font-size: 1.7rem;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+
+        .input-area {
+            background: white;
+            padding: 12px 16px 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid #e9eef3;
+            flex-shrink: 0;
+        }
+
+        .text-input {
+            flex: 1;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 30px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+            color: #0f172a;
+        }
+
+        .text-input:focus {
+            border-color: #3b82f6;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .icon-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 22px;
+            color: #334155;
+            transition: 0.2s;
+            flex-shrink: 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .icon-btn.send {
+            background: #0f172a;
+            color: white;
+            border: none;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.3);
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.03);
+            background: #e2e8f0;
+        }
+        .icon-btn.send:hover {
+            background: #1e293b;
+        }
+
+        .hidden-file {
+            display: none;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="appContainer">
+        <!-- Tela de Autenticação -->
+        <div class="auth-screen" id="authScreen">
+            <div class="auth-header">
+                <div class="auth-logo">💳</div>
+                <div class="auth-title">FinanceAI</div>
+                <div class="auth-subtitle">Gerencie suas finanças com inteligência</div>
+            </div>
+            <div class="input-group">
+                <label class="input-label">Nome de usuário</label>
+                <input type="text" class="auth-input" id="usernameInput" placeholder="Seu nome de usuário" autocomplete="username">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Senha</label>
+                <input type="password" class="auth-input" id="passwordInput" placeholder="Sua senha" autocomplete="current-password">
+            </div>
+            <div class="auth-error" id="authError"></div>
+            <button class="auth-btn" id="loginBtn">Entrar</button>
+            <div class="divider">ou</div>
+            <button class="auth-btn secondary" id="createAccountBtn">Criar nova conta</button>
+        </div>
+
+        <!-- App Principal (inicialmente oculto) -->
+        <div class="main-app" id="mainApp">
+            <div class="header">
+                <div class="header-left">
+                    <div class="logo-icon">💳</div>
+                    <div>
+                        <div class="app-title">FinanceAI</div>
+                        <div class="subtitle"><span class="dot"></span> <span id="currentUserDisplay"></span></div>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">Sair</button>
+            </div>
+
+            <div class="chat-area" id="chatArea">
+                <div class="message assistant">
+                    <div class="bubble">
+                        👋 Olá! Estou pronto para gerenciar suas finanças.<br>Você pode <strong>digitar um gasto</strong> ou me <strong>enviar a foto</strong> de uma nota fiscal/conta agora mesmo para começarmos.
+                    </div>
+                </div>
+                <div class="empty-state" id="emptyState">Nenhuma despesa registrada ainda.</div>
+            </div>
+
+            <div class="total-bar">
+                <span class="total-label">💰 Total gasto</span>
+                <span class="total-value" id="totalDisplay">R$ 0,00</span>
+            </div>
+
+            <div class="input-area">
+                <input type="file" accept="image/*" capture="environment" class="hidden-file" id="fileInput">
+                <button class="icon-btn" id="cameraBtn" title="Enviar foto de nota fiscal">📷</button>
+                <input type="text" class="text-input" id="textInput" placeholder="Ex: Gastei R$ 50 no almoço..." autofocus>
+                <button class="icon-btn send" id="sendBtn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        // Registra o Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registrado'))
+                    .catch(err => console.log('Service Worker falhou:', err));
+            });
+        }
+
+        (function() {
+            let currentUser = null;
+            let expenses = [];
+
+            const authScreen = document.getElementById('authScreen');
+            const mainApp = document.getElementById('mainApp');
+            const usernameInput = document.getElementById('usernameInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const loginBtn = document.getElementById('loginBtn');
+            const createAccountBtn = document.getElementById('createAccountBtn');
+            const authError = document.getElementById('authError');
+            const currentUserDisplay = document.getElementById('currentUserDisplay');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const chatArea = document.getElementById('chatArea');
+            const totalDisplay = document.getElementById('totalDisplay');
+            const textInput = document.getElementById('textInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const cameraBtn = document.getElementById('cameraBtn');
+            const fileInput = document.getElementById('fileInput');
+
+            function getUsers() {
+                const data = localStorage.getItem('financeai_users');
+                return data ? JSON.parse(data) : [];
+            }
+
+            function saveUsers(users) {
+                localStorage.setItem('financeai_users', JSON.stringify(users));
+            }
+
+            function getUserExpensesKey(username) {
+                return `financeai_expenses_${username}`;
+            }
+
+            function loadUserExpenses(username) {
+                const data = localStorage.getItem(getUserExpensesKey(username));
+                return data ? JSON.parse(data) : [];
+            }
+
+            function saveUserExpenses(username, expensesArray) {
+                localStorage.setItem(getUserExpensesKey(username), JSON.stringify(expensesArray));
+            }
+
+            function formatCurrency(value) {
+                return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            function parseMoneyFromText(text) {
+                const normalized = text.replace(',', '.').replace(/[R$\s]/g, '');
+                const patterns = [
+                    /(\d+\.?\d*)\s*(reais|real)/i,
+                    /R?\$\s*(\d+\.?\d*)/i,
+                    /(\d+[,.]\d{2})/,
+                    /(\d+)/
+                ];
+                for (let p of patterns) {
+                    const match = normalized.match(p);
+                    if (match) {
+                        let val = parseFloat(match[1].replace(',', '.'));
+                        if (!isNaN(val) && val > 0) return val;
+                    }
+                }
+                const nums = text.match(/\d+[,.]?\d*/g);
+                if (nums) {
+                    for (let n of nums) {
+                        let v = parseFloat(n.replace(',', '.'));
+                        if (!isNaN(v) && v > 0 && v < 100000) return v;
+                    }
+                }
+                return null;
+            }
+
+            function extractDescription(text, amount) {
+                let desc = text.replace(/R\$\s*\d+[,.]?\d*/gi, '').replace(/\d+[,.]?\d*/g, '').trim();
+                if (!desc || desc.length < 2) desc = 'Gasto manual';
+                return desc.charAt(0).toUpperCase() + desc.slice(1).trim();
+            }
+
+            function autoSave() {
+                if (currentUser) {
+                    saveUserExpenses(currentUser, expenses);
+                }
+            }
+
+            function addExpense(amount, description, dateStr = null, source = 'texto') {
+                if (!dateStr) {
+                    const now = new Date();
+                    dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                }
+                const id = Date.now() + Math.random();
+                expenses.push({
+                    id,
+                    amount,
+                    description: description || 'Gasto não especificado',
+                    date: dateStr,
+                    source
+                });
+                autoSave();
+                updateUI();
+                addMessage('assistant', `✅ Registrei: <strong>${escapeHtml(description)}</strong> no valor de <strong>${formatCurrency(amount)}</strong> em ${dateStr}. Adicionado ao total!`);
+            }
+
+            function removeExpense(id) {
+                const index = expenses.findIndex(exp => exp.id == id);
+                if (index !== -1) {
+                    const removed = expenses.splice(index, 1)[0];
+                    autoSave();
+                    updateUI();
+                    addMessage('assistant', `🗑️ Gasto <strong>${escapeHtml(removed.description)}</strong> (${formatCurrency(removed.amount)}) removido. Total atualizado.`);
+                }
+            }
+
+            function updateUI() {
+                const existingCards = chatArea.querySelectorAll('.expense-card');
+                existingCards.forEach(card => card.remove());
+                const emptyStateEl = document.getElementById('emptyState');
+
+                if (expenses.length === 0) {
+                    if (emptyStateEl) emptyStateEl.style.display = 'block';
+                } else {
+                    if (emptyStateEl) emptyStateEl.style.display = 'none';
+                    const fragment = document.createDocumentFragment();
+                    expenses.slice().reverse().forEach(exp => {
+                        const card = document.createElement('div');
+                        card.className = 'expense-card';
+                        card.dataset.expenseId = exp.id;
+                        card.innerHTML = `
+                            <div class="expense-info">
+                                <div class="expense-title">📌 ${escapeHtml(exp.description)}</div>
+                                <div class="expense-date">📅 ${exp.date} · ${exp.source === 'foto' ? '📷 Foto' : '⌨ Texto'}</div>
+                            </div>
+                            <div class="expense-amount">${formatCurrency(exp.amount)}</div>
+                            <button class="delete-btn" title="Remover gasto" data-id="${exp.id}">✕</button>
+                        `;
+                        fragment.appendChild(card);
+                    });
+                    const lastAssistantMsg = chatArea.querySelector('.message.assistant:last-of-type');
+                    if (lastAssistantMsg) {
+                        lastAssistantMsg.after(fragment);
+                    } else {
+                        chatArea.appendChild(fragment);
+                    }
+                }
+
+                const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+                totalDisplay.textContent = formatCurrency(total);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            function addMessage(role, text) {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${role}`;
+                msgDiv.innerHTML = `<div class="bubble">${text}</div>`;
+                chatArea.appendChild(msgDiv);
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function processTextInput(inputText) {
+                if (!inputText.trim()) return;
+                const amount = parseMoneyFromText(inputText);
+                if (amount === null) {
+                    addMessage('assistant', '🤔 Não consegui identificar um valor nessa frase. Pode especificar algo como "Gastei R$ 25 no café"?');
+                    return;
+                }
+                const description = extractDescription(inputText, amount);
+                addExpense(amount, description);
+                textInput.value = '';
+            }
+
+            async function processImage(file) {
+                addMessage('user', '📷 Analisando imagem da nota fiscal...');
+                const imageUrl = URL.createObjectURL(file);
+                try {
+                    const { data: { text } } = await Tesseract.recognize(imageUrl, 'por', {
+                        logger: m => {}
+                    });
+                    URL.revokeObjectURL(imageUrl);
+                    
+                    if (!text || text.trim().length < 3) {
+                        addMessage('assistant', '⚠️ A imagem parece estar ilegível ou sem texto. Tente outra foto ou digite o valor manualmente.');
+                        return;
+                    }
+
+                    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+                    const fullText = lines.join(' ');
+                    let amount = parseMoneyFromText(fullText);
+                    
+                    let establishment = '';
+                    for (let line of lines) {
+                        if (line.length > 3 && !/\d{2,}/.test(line) && !/R\$/.test(line)) {
+                            establishment = line.trim();
+                            break;
+                        }
+                    }
+                    if (!establishment && lines.length > 0) establishment = lines[0].substring(0, 30);
+                    if (!establishment) establishment = 'Estabelecimento não identificado';
+
+                    if (amount === null) {
+                        const allNums = fullText.match(/\d+[,.]\d{2}/g);
+                        if (allNums) {
+                            const possible = allNums.map(v => parseFloat(v.replace(',', '.'))).filter(v => v > 0.5 && v < 50000);
+                            if (possible.length > 0) amount = Math.max(...possible);
+                        }
+                    }
+
+                    if (amount) {
+                        const now = new Date();
+                        const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                        addExpense(amount, establishment, dateStr, 'foto');
+                        addMessage('assistant', `📷 Identifiquei um gasto de <strong>${formatCurrency(amount)}</strong> no estabelecimento <strong>${establishment}</strong>. Adicionado ao total!`);
+                    } else {
+                        addMessage('assistant', `🔍 Texto encontrado na imagem, mas não consegui extrair um valor claro. Por favor, digite o valor manualmente. Texto lido: "${fullText.substring(0, 100)}..."`);
+                    }
+                } catch (error) {
+                    URL.revokeObjectURL(imageUrl);
+                    addMessage('assistant', '❌ Erro ao processar a imagem. Verifique se a foto está nítida e tente novamente.');
+                    console.error(error);
+                }
+            }
+
+            function showAuth() {
+                authScreen.style.display = 'flex';
+                mainApp.style.display = 'none';
+                currentUser = null;
+                expenses = [];
+                usernameInput.value = '';
+                passwordInput.value = '';
+                authError.textContent = '';
+            }
+
+            function showMainApp() {
+                authScreen.style.display = 'none';
+                mainApp.style.display = 'flex';
+                currentUserDisplay.textContent = currentUser;
+                chatArea.innerHTML = `
+                    <div class="message assistant">
+                        <div class="bubble">
+                            👋 Olá! Estou pronto para gerenciar suas finanças.<br>Você pode <strong>digitar um gasto</strong> ou me <strong>enviar a foto</strong> de uma nota fiscal/conta agora mesmo para começarmos.
+                        </div>
+                    </div>
+                    <div class="empty-state" id="emptyState">Nenhuma despesa registrada ainda.</div>
+                `;
+                updateUI();
+                textInput.focus();
+            }
+
+            function login(username, password) {
+                const users = getUsers();
+                const user = users.find(u => u.username === username && u.password === password);
+                if (!user) {
+                    authError.textContent = 'Usuário ou senha inválidos.';
+                    return false;
+                }
+                currentUser = username;
+                expenses = loadUserExpenses(username);
+                showMainApp();
+                return true;
+            }
+
+            function createAccount(username, password) {
+                if (!username.trim() || !password.trim()) {
+                    authError.textContent = 'Preencha todos os campos.';
+                    return false;
+                }
+                if (username.length < 3) {
+                    authError.textContent = 'Nome de usuário deve ter pelo menos 3 caracteres.';
+                    return false;
+                }
+                if (password.length < 4) {
+                    authError.textContent = 'Senha deve ter pelo menos 4 caracteres.';
+                    return false;
+                }
+                const users = getUsers();
+                if (users.find(u => u.username === username)) {
+                    authError.textContent = 'Este nome de usuário já existe.';
+                    return false;
+                }
+                users.push({ username, password });
+                saveUsers(users);
+                currentUser = username;
+                expenses = [];
+                saveUserExpenses(username, []);
+                showMainApp();
+                return true;
+            }
+
+            function logout() {
+                autoSave();
+                showAuth();
+            }
+
+            loginBtn.addEventListener('click', () => {
+                login(usernameInput.value.trim(), passwordInput.value);
+            });
+
+            createAccountBtn.addEventListener('click', () => {
+                createAccount(usernameInput.value.trim(), passwordInput.value);
+            });
+
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    login(usernameInput.value.trim(), passwordInput.value);
+                }
+            });
+
+            logoutBtn.addEventListener('click', logout);
+
+            chatArea.addEventListener('click', (e) => {
+                const deleteBtn = e.target.closest('.delete-btn');
+                if (deleteBtn) {
+                    const expenseId = deleteBtn.dataset.id;
+                    if (expenseId) {
+                        removeExpense(expenseId);
+                    }
+                }
+            });
+
+            sendBtn.addEventListener('click', () => {
+                const text = textInput.value.trim();
+                if (text) {
+                    addMessage('user', text);
+                    processTextInput(text);
+                }
+            });
+
+            textInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+            });
+
+            cameraBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    addMessage('user', '📤 Enviei uma foto de nota fiscal.');
+                    processImage(file);
+                    fileInput.value = '';
+                }
+            });
+
+            showAuth();
+            usernameInput.focus();
+        })();
+    </script>
+</body>
+</html>
